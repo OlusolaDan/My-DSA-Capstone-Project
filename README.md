@@ -143,12 +143,14 @@ the last-seat race with 50 concurrent booking requests.
 
 ## Build 7: authenticated API
 
-The server requires `AUTH_TOKEN_SECRET` to sign login tokens. Set it to a
-private random value of at least 32 bytes before running `npm start`; do not
-commit the value. For example, in PowerShell:
+The server requires two different private random secrets of at least 32 bytes:
+`AUTH_TOKEN_SECRET` for login tokens and `TICKET_TOKEN_SECRET` for ticket QR
+codes. Set both before running `npm start`; never commit either value. For
+example, in PowerShell:
 
 ```powershell
 $env:AUTH_TOKEN_SECRET = node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+$env:TICKET_TOKEN_SECRET = node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 npm start
 ```
 
@@ -165,6 +167,19 @@ for 60 minutes. Attendees can join a sold-out tier with `POST /api/waitlist`,
 view offers on My tickets, and accept them there. The server runs maintenance
 every 10 seconds, and `npm test` includes controllable-clock tests for the
 expiry and refund boundaries.
+
+## Build 9: QR check-in
+
+Paid bookings display a signed QR code on My tickets. Staff can open
+`/checkin.html`, choose the event, and paste the text from a QR scanner. The
+check-in API rejects invalid or inactive codes and atomically accepts a paid
+ticket only once. The ticket secret is separate from the login secret. The
+vendored `qrcode-generator` encoder is MIT-licensed; see
+[public/js/qr.LICENSE](public/js/qr.LICENSE).
+
+Copy `.env.example` as a local reference for the required variable names; Node
+does not load `.env` automatically, so provide the values through your shell or
+deployment environment. See [docs/security-checklist.md](docs/security-checklist.md).
 
 ## Rules of the road
 

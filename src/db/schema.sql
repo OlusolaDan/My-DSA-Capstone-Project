@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   hold_expires_at TEXT,
   expired_at TEXT,
+  checked_in_at TEXT,
   FOREIGN KEY (event_id) REFERENCES events(id),
   FOREIGN KEY (tier_id) REFERENCES ticket_tiers(id),
   FOREIGN KEY (user_id) REFERENCES users(id)

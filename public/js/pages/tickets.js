@@ -60,6 +60,25 @@ function bookingCard(booking, event, tier) {
     ]),
   ]);
 
+  if (booking.status === 'paid') {
+    if (typeof booking.ticketToken !== 'string' || typeof window.qrcode !== 'function') {
+      throw new Error('The ticket QR code could not be created. Reload the page and try again.');
+    }
+    const encoder = window.qrcode(0, 'M');
+    encoder.addData(booking.ticketToken);
+    encoder.make();
+    const dimension = encoder.getModuleCount() * 5 + 40;
+    card.append(el('figure', { className: 'ticket-qr' }, [
+      el('img', {
+        src: encoder.createDataURL(5, 20),
+        width: dimension,
+        height: dimension,
+        alt: `Check-in QR code for booking ${booking.reference}`,
+      }),
+      el('figcaption', {}, 'Show this code to staff at the event entrance.'),
+    ]));
+  }
+
   if (booking.status === 'pending') {
     const payButton = el('button', { className: 'button button-primary', type: 'button' }, 'Pay now');
     payButton.addEventListener('click', async () => {

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DomainError } from '../domain/errors.js';
 import { createRouter } from './router.js';
+import { applySecurityHeaders } from './securityHeaders.js';
 
 const defaultPublicDir = fileURLToPath(new URL('../../public/', import.meta.url));
 const mimeTypes = {
@@ -52,6 +53,7 @@ export function createApp({ publicDir = defaultPublicDir, router = createRouter(
     router.get('/health', () => ({ status: 'ok' }));
   }
   return createServer(async (request, response) => {
+    applySecurityHeaders(response);
     try {
       const url = new URL(request.url, 'http://localhost');
       const body = await readJsonBody(request);
@@ -72,11 +74,12 @@ export function createApp({ publicDir = defaultPublicDir, router = createRouter(
       const status = ['UNAUTHENTICATED', 'INVALID_CREDENTIALS'].includes(safeError.code) ? 401
         : safeError.code === 'NOT_FOUND' ? 404
         : safeError.code === 'FORBIDDEN' ? 403
-          : safeError.code === 'PAYMENT_DECLINED' ? 402
-            : ['CONFLICT', 'EMAIL_TAKEN', 'INVALID_STATE', 'INVALID_TRANSITION', 'SOLD_OUT',
-              'NOT_SOLD_OUT', 'ALREADY_ON_WAITLIST', 'OFFER_EXPIRED', 'BOOKING_EXPIRED',
-              'EVENT_STARTED'].includes(safeError.code) ? 409
-            : safeError.code === 'VALIDATION' || safeError.code === 'BAD_JSON' ? 400 : 500;
+        : safeError.code === 'RATE_LIMITED' ? 429
+        : safeError.code === 'INVALID' || safeError.code === 'VALIDATION' || safeError.code === 'BAD_JSON' ? 400
+        : safeError.code === 'DUPLICATE_SCAN' || ['CONFLICT', 'EMAIL_TAKEN', 'INVALID_STATE',
+          'INVALID_TRANSITION', 'SOLD_OUT', 'NOT_SOLD_OUT', 'ALREADY_ON_WAITLIST',
+          'OFFER_EXPIRED', 'BOOKING_EXPIRED', 'EVENT_STARTED'].includes(safeError.code) ? 409
+        : safeError.code === 'PAYMENT_DECLINED' ? 402 : 500;
       return sendJson(response, status, { error: { code: safeError.code, message: safeError.message } });
     }
   });

@@ -18,6 +18,7 @@ export function createConnection(databasePath = process.env.DATABASE_PATH ?? def
   }
   if (!bookingColumns.has('hold_expires_at')) database.exec('ALTER TABLE bookings ADD COLUMN hold_expires_at TEXT');
   if (!bookingColumns.has('expired_at')) database.exec('ALTER TABLE bookings ADD COLUMN expired_at TEXT');
+  if (!bookingColumns.has('checked_in_at')) database.exec('ALTER TABLE bookings ADD COLUMN checked_in_at TEXT');
   database.exec('CREATE INDEX IF NOT EXISTS bookings_pending_expiry ON bookings(status, hold_expires_at)');
   const userColumns = new Set(database.prepare('PRAGMA table_info(users)').all().map((column) => column.name));
   if (!userColumns.has('email')) database.exec('ALTER TABLE users ADD COLUMN email TEXT');
