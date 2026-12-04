@@ -157,6 +157,15 @@ returned token as `Authorization: Bearer <token>` to protected API routes.
 See [docs/api-examples.md](docs/api-examples.md) for signup, event, booking
 and payment examples.
 
+## Build 8: refunds and waitlists
+
+Paid cancellations use the refund policy in [docs/build-8.md](docs/build-8.md).
+Unpaid bookings expire after 30 minutes; waitlist offers hold released seats
+for 60 minutes. Attendees can join a sold-out tier with `POST /api/waitlist`,
+view offers on My tickets, and accept them there. The server runs maintenance
+every 10 seconds, and `npm test` includes controllable-clock tests for the
+expiry and refund boundaries.
+
 ## Rules of the road
 
 - Work on a branch called `build-N`, open a pull request, merge to `main`. Do not push straight to `main`.

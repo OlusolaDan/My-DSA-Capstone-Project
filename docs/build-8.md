@@ -6,10 +6,16 @@
 
 **You practise:** unit and integration tests, boundary cases, a controllable clock, scheduled jobs, debugging method.
 
+Unpaid bookings hold seats for 30 minutes. A waitlist entry can request 1–10
+tickets; any released seats are offered in FIFO order, up to that request, for
+60 minutes. Accepting an offer creates a pending booking with a fresh
+30-minute payment hold.
+
 **Done when**
 - Tests cover every refund boundary, cancelling twice, waitlist order, an offer expiring and passing to the next person, and an unpaid hold expiring.
 - The website shows the refund amount before you confirm a cancel, offers "Join waitlist" on sold-out tiers, and shows offers with a countdown.
-- Your debugging exercise write-up is complete.
+- Maintenance runs every 10 seconds in the server and can also be called directly by tests.
+- The debugging exercise write-up is complete in [build-8-debugging-exercise.md](build-8-debugging-exercise.md).
 
 ## User stories in this build
 

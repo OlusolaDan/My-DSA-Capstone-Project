@@ -1,4 +1,4 @@
-import { createBooking, getEvent, pay } from '../api.js';
+import { createBooking, getEvent, joinWaitlist, pay } from '../api.js';
 import { getToken } from '../session.js';
 import { el, formatEventDate, formatPrice } from '../ui.js';
 
@@ -20,10 +20,9 @@ function tierCard(tier) {
     name: 'quantity',
     type: 'number',
     min: 1,
-    max: Math.min(10, tier.seatsLeft),
+    max: soldOut ? 10 : Math.min(10, tier.seatsLeft),
     value: 1,
     required: true,
-    disabled: soldOut,
   });
   const quantityLabel = el('label', { htmlFor: quantity.id }, 'Quantity');
   const status = soldOut
@@ -31,14 +30,15 @@ function tierCard(tier) {
     : el('span', { className: 'seats-remaining' }, `${tier.seatsLeft} ${tier.seatsLeft === 1 ? 'seat' : 'seats'} left`);
   const form = el('form', { className: 'tier-booking-form', action: '/api/bookings', method: 'post' }, [
     el('div', { className: 'quantity-field' }, [quantityLabel, quantity]),
-    el('button', { className: 'button button-dark', type: 'submit', disabled: soldOut }, soldOut ? 'Sold out' : 'Reserve seats'),
+    el('button', { className: 'button button-dark', type: 'submit' }, soldOut ? 'Join waitlist' : 'Reserve seats'),
   ]);
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const requested = Number(quantity.value);
-    if (!Number.isSafeInteger(requested) || requested < 1 || requested > Math.min(10, tier.seatsLeft)) {
-      showError(form, `Choose between 1 and ${Math.min(10, tier.seatsLeft)} tickets.`);
+    const maxQuantity = soldOut ? 10 : Math.min(10, tier.seatsLeft);
+    if (!Number.isSafeInteger(requested) || requested < 1 || requested > maxQuantity) {
+      showError(form, `Choose between 1 and ${maxQuantity} tickets.`);
       return;
     }
     if (!getToken()) {
@@ -49,15 +49,22 @@ function tierCard(tier) {
     form.querySelector('[role="alert"]')?.remove();
     const button = form.querySelector('button');
     button.disabled = true;
+    let joined = false;
     try {
-      const booking = await createBooking(tier.id, requested);
-      renderCheckout(booking, tier.name);
-      await renderEvent();
-      checkout.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (soldOut) {
+        await joinWaitlist(tier.id, requested);
+        joined = true;
+        form.append(el('p', { className: 'success-message', role: 'status' }, 'You joined the waitlist for this tier.'));
+      } else {
+        const booking = await createBooking(tier.id, requested);
+        renderCheckout(booking, tier.name);
+        await renderEvent();
+        checkout.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } catch (error) {
       showError(form, error.message);
     } finally {
-      button.disabled = soldOut;
+      button.disabled = joined;
     }
   });
 

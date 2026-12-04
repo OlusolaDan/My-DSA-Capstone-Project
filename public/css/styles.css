@@ -246,6 +246,21 @@ a:focus-visible {
 .organizer-status { color: var(--green-dark); }
 .booking-list,
 .organizer-events { display: grid; gap: 1rem; }
+.waitlist-section { margin-bottom: 2rem; }
+.waitlist-section h2 { font-size: 1.35rem; letter-spacing: -.04em; }
+.offer-countdown { color: var(--green-dark); font-weight: 700; }
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(15 25 20 / 55%); overflow: hidden; overscroll-behavior: contain; }
+dialog:modal { overscroll-behavior: contain; }
+dialog h1 { font-size: 1.5rem; letter-spacing: -.04em; }
+.dialog-actions { display: flex; justify-content: end; gap: .75rem; }
 .booking-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .booking-details div { padding: .8rem; border-radius: .65rem; background: #f5f2eb; }
 .booking-details dt { color: var(--muted); font-size: .75rem; }

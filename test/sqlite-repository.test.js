@@ -61,6 +61,9 @@ test('SQLite repository persists events, tiers, and bookings and enforces capaci
       quantity: 1,
       totalCents: 5000,
       status: 'pending',
+      createdAt: '2027-01-01T00:00:00.000Z',
+      holdExpiresAt: '2027-01-01T00:30:00.000Z',
+      expiredAt: null,
     };
     await repository.createBooking(booking);
     assert.deepEqual(await repository.getBookingByReference(booking.reference), booking);

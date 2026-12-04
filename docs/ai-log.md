@@ -62,3 +62,10 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** Add signup and login with password hashing, HS256 bearer tokens, role-based authorization, per-user booking privacy, and the browser-connected auth flow.
 - **What came back:** Password hashing in `src/lib/password.js`, token signing and verification in `src/lib/token.js`, auth service/routes, guarded API routes, and a connected browser auth flow.
 - **What was wrong:** The working tree had a corrupted `test/build-7-auth.test.js` file containing NUL bytes, and the AI log itself had been partially overwritten in the same way. I restored the build-7 auth tests and the AI log from the repository version, then reran the full `npm test` suite; the implementation was already correct and the project passes cleanly under the Build 7 requirements.
+
+## Build 8
+
+### Prompt 1: Build 8 prompt (docs/build-8.md)
+- **What I asked:** Add controllable time, refund rules, once-only paid cancellation, FIFO timed waitlist offers, unpaid booking expiry, API routes, attendee UI, and regression tests.
+- **What came back:** Refund and clock modules, atomic repository operations, maintenance and waitlist services, API/UI flows, and focused tests.
+- **What was wrong (or "nothing"):** The first cancellation draft checked a shared booking object's status after its compare-and-set, which could skip the gateway refund during concurrent cancellation; I captured the original status before awaiting the repository. I also corrected epoch-number parsing in the refund function and added regression tests for both cases.

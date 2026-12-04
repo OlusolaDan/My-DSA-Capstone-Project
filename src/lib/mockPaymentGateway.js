@@ -3,5 +3,8 @@ export function createMockPaymentGateway() {
     async charge({ decline = false } = {}) {
       return decline ? { success: false } : { success: true };
     },
+    async refund() {
+      return { success: true };
+    },
   };
 }
