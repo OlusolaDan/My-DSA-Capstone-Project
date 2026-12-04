@@ -69,3 +69,10 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** Add controllable time, refund rules, once-only paid cancellation, FIFO timed waitlist offers, unpaid booking expiry, API routes, attendee UI, and regression tests.
 - **What came back:** Refund and clock modules, atomic repository operations, maintenance and waitlist services, API/UI flows, and focused tests.
 - **What was wrong (or "nothing"):** The first cancellation draft checked a shared booking object's status after its compare-and-set, which could skip the gateway refund during concurrent cancellation; I captured the original status before awaiting the repository. I also corrected epoch-number parsing in the refund function and added regression tests for both cases.
+
+## Build 9
+
+### Prompt 1: QR check-in, CI, and security
+- **What I asked:** Add private signed ticket codes, QR display, staff-only check-in, security headers, per-IP rate limits, CI, and regression tests.
+- **What came back:** Ticket signing and verification, atomic check-in, QR display, a staff form, security controls, CI, and tests.
+- **What was wrong (or "nothing"):** The brief said the vendored `public/js/qr.js` encoder was already present, but it was missing from this checkout. Rather than guess its API or show a non-scannable mock, I asked before proceeding, then vendored the MIT-licensed `qrcode-generator` 2.0.4 encoder and called its documented API as a black box.

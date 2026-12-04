@@ -88,6 +88,15 @@ export function createMemoryRepository() {
       if (!value) missing('Booking'); return value;
     },
 
+    async checkInBooking(reference, eventId, checkedInAt) {
+      const id = bookingsByReference.get(reference);
+      const booking = bookings.get(id);
+      if (!booking || booking.eventId !== eventId || booking.status !== 'paid') return null;
+      booking.status = 'checked_in';
+      booking.checkedInAt = checkedInAt;
+      return booking;
+    },
+
     async listBookingsForUser(userId) {
       return [...bookings.values()].filter((booking) => booking.userId === userId);
     },

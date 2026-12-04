@@ -9,6 +9,9 @@ import { createSeatService } from '../services/seatService.js';
 import { createWaitlistService } from '../services/waitlistService.js';
 import { createMaintenanceJob } from '../jobs/maintenance.js';
 import { systemClock } from '../lib/clock.js';
+import { signTicketToken } from '../lib/ticketToken.js';
+import { createRateLimiter } from '../lib/rateLimit.js';
+import { createCheckinService } from '../services/checkinService.js';
 
 function queryCriteria(query) {
   const criteria = {};
@@ -29,12 +32,24 @@ function queryCriteria(query) {
   return criteria;
 }
 
+function enforceIpLimit(limiter, request, response, action) {
+  const result = limiter.consume(request.socket?.remoteAddress ?? 'unknown');
+  if (!result.allowed) {
+    response.setHeader('retry-after', String(result.retryAfterSeconds));
+    throw new DomainError('RATE_LIMITED', `Too many ${action} attempts. Try again later.`);
+  }
+}
+
 export function createApiRouter({
   repository,
   paymentGateway,
   tokenSecret = process.env.AUTH_TOKEN_SECRET,
+  ticketTokenSecret = process.env.TICKET_TOKEN_SECRET,
   clock = systemClock,
 }) {
+  if (tokenSecret && ticketTokenSecret && tokenSecret === ticketTokenSecret) {
+    throw new Error('TICKET_TOKEN_SECRET must be different from AUTH_TOKEN_SECRET');
+  }
   const router = createRouter();
   const events = createEventService(repository);
   const waitlist = createWaitlistService(repository, { clock });
@@ -42,11 +57,25 @@ export function createApiRouter({
   const bookings = createBookingService(repository, paymentGateway, { clock, seatService: seats });
   const maintenance = createMaintenanceJob({ repository, seatService: seats, waitlistService: waitlist, clock });
   const auth = createAuthService(repository, { tokenSecret });
+  const checkin = createCheckinService(repository, { ticketTokenSecret, clock });
+  const loginRateLimiter = createRateLimiter({ limit: 10, windowMs: 15 * 60 * 1000 });
+  const checkinRateLimiter = createRateLimiter({ limit: 20, windowMs: 60 * 1000 });
   const userFrom = (request) => requireUser(request, tokenSecret);
   const organizerFrom = (request) => requireRole(userFrom(request), 'organizer');
   const attendeeFrom = (request) => requireRole(userFrom(request), 'attendee');
-  registerAuthRoutes(router, { authService: auth, tokenSecret });
+  const staffFrom = (request) => requireRole(userFrom(request), 'staff');
+  registerAuthRoutes(router, {
+    authService: auth,
+    tokenSecret,
+    loginRateLimiter,
+    enforceIpLimit,
+  });
 
+  router.post('/api/checkin', ({ request, response, body }) => {
+    enforceIpLimit(checkinRateLimiter, request, response, 'check-in');
+    staffFrom(request);
+    return checkin.checkIn(body ?? {});
+  });
   router.post('/api/events', async ({ request, response, body }) => {
     const user = organizerFrom(request);
     const event = await events.create(body, user.sub);
@@ -67,7 +96,17 @@ export function createApiRouter({
   router.get('/api/events/:id', ({ params }) => events.getPublic(params.id));
   router.get('/api/bookings', ({ request }) => {
     const user = attendeeFrom(request);
-    return bookings.listForUser(user.sub);
+    return bookings.listForUser(user.sub).then((userBookings) => userBookings.map((booking) => (
+      booking.status === 'paid'
+        ? {
+          ...booking,
+          ticketToken: signTicketToken(booking.reference, {
+            secret: ticketTokenSecret,
+            now: clock.now().getTime(),
+          }),
+        }
+        : booking
+    )));
   });
   router.get('/api/bookings/:reference', ({ request, params }) => {
     const user = attendeeFrom(request);

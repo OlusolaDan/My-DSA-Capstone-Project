@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <title>Staff check-in | Gather</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <script type="module" src="./js/pages/checkin.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Gather home">gather<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="./index.html">Explore</a>
+        <a href="./tickets.html">My tickets</a>
+        <a href="./login.html">Log in / Sign up</a>
+      </nav>
+    </header>
+    <main class="account-main">
+      <section class="account-intro">
+        <p class="eyebrow">Door staff</p>
+        <h1>Check in a ticket</h1>
+        <p>Choose the event, then paste a QR code's text into the field. Scanning apps can copy the code to your clipboard.</p>
+      </section>
+      <div id="checkin-feedback" aria-live="polite"></div>
+      <section id="checkin-section" class="account-card" aria-labelledby="checkin-heading" hidden>
+        <h2 id="checkin-heading">Verify ticket</h2>
+        <form id="checkin-form" action="/api/checkin" method="post" aria-labelledby="checkin-heading">
+          <div class="field">
+            <label for="checkin-event">Event</label>
+            <select id="checkin-event" name="eventId" required>
+              <option value="">Choose an event</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="checkin-code">Ticket code</label>
+            <textarea id="checkin-code" name="code" rows="4" autocapitalize="none" spellcheck="false" required aria-describedby="checkin-code-help"></textarea>
+            <p id="checkin-code-help">Paste the complete code from the QR scanner. Codes contain no name or email.</p>
+          </div>
+          <button class="button button-dark" type="submit">Check in ticket</button>
+        </form>
+        <div id="checkin-result" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand" href="./index.html">gather<span>.</span></a>
+      <p>Make room for a good time.</p>
+    </footer>
+  </body>
+</html>

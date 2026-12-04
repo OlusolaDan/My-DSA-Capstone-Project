@@ -72,6 +72,13 @@ export function listBookings() {
   return request('/api/bookings');
 }
 
+export function checkInTicket(code, eventId) {
+  return request('/api/checkin', {
+    method: 'POST',
+    body: { code, eventId },
+  });
+}
+
 export function getBooking(reference) {
   return request(`/api/bookings/${encodeURIComponent(reference)}`);
 }

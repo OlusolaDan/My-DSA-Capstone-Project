@@ -265,6 +265,9 @@ dialog h1 { font-size: 1.5rem; letter-spacing: -.04em; }
 .booking-details div { padding: .8rem; border-radius: .65rem; background: #f5f2eb; }
 .booking-details dt { color: var(--muted); font-size: .75rem; }
 .booking-details dd { margin: .25rem 0 0; overflow-wrap: anywhere; font-weight: 700; }
+.ticket-qr { display: grid; width: fit-content; justify-items: center; gap: .5rem; margin: 1.25rem 0 0; padding: .75rem; border: 1px solid var(--line); border-radius: .75rem; background: white; }
+.ticket-qr img { display: block; max-width: 100%; height: auto; }
+.ticket-qr figcaption { color: var(--muted); font-size: .82rem; text-align: center; }
 .organizer-tier-list { padding-left: 1.2rem; color: var(--muted); }
 .organizer-tier-form { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; margin: 1.25rem 0; }
 .organizer-tier-form[hidden],
