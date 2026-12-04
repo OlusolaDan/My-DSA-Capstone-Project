@@ -4,12 +4,21 @@ import { createMemoryRepository } from './repositories/memory.js';
 import { createSqliteRepository } from './repositories/sqlite.js';
 import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
 import { config } from './config.js';
+import { systemClock } from './lib/clock.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-export function createApplication({ repository = createMemoryRepository(), paymentGateway = createMockPaymentGateway(), publicDir, tokenSecret = process.env.AUTH_TOKEN_SECRET } = {}) {
-  const router = createApiRouter({ repository, paymentGateway, tokenSecret });
-  return createApp({ router, ...(publicDir ? { publicDir } : {}) });
+export function createApplication({
+  repository = createMemoryRepository(),
+  paymentGateway = createMockPaymentGateway(),
+  publicDir,
+  tokenSecret = process.env.AUTH_TOKEN_SECRET,
+  clock = systemClock,
+} = {}) {
+  const router = createApiRouter({ repository, paymentGateway, tokenSecret, clock });
+  const app = createApp({ router, ...(publicDir ? { publicDir } : {}) });
+  app.runMaintenance = router.runMaintenance;
+  return app;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -18,4 +27,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const app = createApplication({ repository: createSqliteRepository() });
   app.listen(config.port, () => console.log(`Event ticketing server listening on port ${config.port}`));
+  const maintenanceTimer = setInterval(() => {
+    app.runMaintenance().catch((error) => console.error('Maintenance job failed:', error));
+  }, 10_000);
+  app.once('close', () => clearInterval(maintenanceTimer));
 }

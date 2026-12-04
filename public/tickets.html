@@ -23,8 +23,20 @@
         <h1>My tickets</h1>
         <p>Your bookings, all in one place.</p>
       </section>
+      <section class="waitlist-section" aria-labelledby="waitlist-heading">
+        <h2 id="waitlist-heading">Waitlist offers</h2>
+        <div id="waitlist-offers" class="booking-list" aria-live="polite" aria-busy="true"></div>
+      </section>
       <div id="ticket-list" class="booking-list" aria-live="polite" aria-busy="true"></div>
     </main>
+    <dialog id="cancel-confirmation" aria-labelledby="cancel-heading" aria-describedby="cancel-message">
+      <h1 id="cancel-heading">Confirm cancellation</h1>
+      <p id="cancel-message"></p>
+      <form method="dialog" class="dialog-actions">
+        <button class="button button-quiet" value="dismiss" autofocus>Keep booking</button>
+        <button class="button button-dark" value="confirm">Confirm cancellation</button>
+      </form>
+    </dialog>
     <footer class="site-footer">
       <a class="brand" href="./index.html">gather<span>.</span></a>
       <p>Make room for a good time.</p>

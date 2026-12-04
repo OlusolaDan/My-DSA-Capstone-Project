@@ -12,6 +12,13 @@ export function createConnection(databasePath = process.env.DATABASE_PATH ?? def
   const database = new DatabaseSync(databasePath);
   database.exec('PRAGMA foreign_keys = ON');
   database.exec(readFileSync(schemaPath, 'utf8'));
+  const bookingColumns = new Set(database.prepare('PRAGMA table_info(bookings)').all().map((column) => column.name));
+  if (!bookingColumns.has('created_at')) {
+    database.exec("ALTER TABLE bookings ADD COLUMN created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))");
+  }
+  if (!bookingColumns.has('hold_expires_at')) database.exec('ALTER TABLE bookings ADD COLUMN hold_expires_at TEXT');
+  if (!bookingColumns.has('expired_at')) database.exec('ALTER TABLE bookings ADD COLUMN expired_at TEXT');
+  database.exec('CREATE INDEX IF NOT EXISTS bookings_pending_expiry ON bookings(status, hold_expires_at)');
   const userColumns = new Set(database.prepare('PRAGMA table_info(users)').all().map((column) => column.name));
   if (!userColumns.has('email')) database.exec('ALTER TABLE users ADD COLUMN email TEXT');
   if (!userColumns.has('password_hash')) database.exec('ALTER TABLE users ADD COLUMN password_hash TEXT');
