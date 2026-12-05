@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <title>Set up your staff account | Gather</title>
+    <link rel="stylesheet" href="./css/styles.css">
+    <script type="module" src="./js/pages/staffSetup.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Gather home">gather<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="./login.html">Log in</a>
+      </nav>
+    </header>
+    <main class="account-main">
+      <section class="account-intro">
+        <p class="eyebrow">Staff account</p>
+        <h1>Create your staff password</h1>
+        <p>Use the single-use setup link supplied by your organizer.</p>
+      </section>
+      <p id="staff-setup-feedback" class="account-feedback" role="status" aria-live="polite"></p>
+      <section class="account-card" aria-labelledby="staff-setup-heading">
+        <h2 id="staff-setup-heading">Account setup</h2>
+        <form id="staff-setup-form" action="/api/auth/staff/setup" method="post">
+          <div class="field">
+            <label for="staff-password">Password (at least 8 characters)</label>
+            <input id="staff-password" name="password" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required>
+          </div>
+          <button class="button button-dark" type="submit">Activate staff account</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

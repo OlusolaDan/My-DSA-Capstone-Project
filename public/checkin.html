@@ -26,6 +26,21 @@
       <div id="checkin-feedback" aria-live="polite"></div>
       <section id="checkin-section" class="account-card" aria-labelledby="checkin-heading" hidden>
         <h2 id="checkin-heading">Verify ticket</h2>
+        <section class="camera-section" aria-labelledby="camera-heading">
+          <h3 id="camera-heading">Camera scanner</h3>
+          <div class="camera-controls">
+            <div class="field">
+              <label for="camera-select">Camera</label>
+              <select id="camera-select" name="camera">
+                <option value="">Default camera</option>
+              </select>
+            </div>
+            <button id="scan-qr-button" class="button button-primary" type="button">Scan QR code</button>
+            <button id="stop-camera-button" class="button button-quiet" type="button" hidden>Stop camera</button>
+          </div>
+          <video id="camera-preview" class="camera-preview" muted playsinline autoplay hidden aria-label="Live camera preview"></video>
+          <p id="camera-status" class="camera-status" role="status" aria-live="polite">Camera scanning is available in supported browsers.</p>
+        </section>
         <form id="checkin-form" action="/api/checkin" method="post" aria-labelledby="checkin-heading">
           <div class="field">
             <label for="checkin-event">Event</label>

@@ -159,6 +159,15 @@ returned token as `Authorization: Bearer <token>` to protected API routes.
 See [docs/api-examples.md](docs/api-examples.md) for signup, event, booking
 and payment examples.
 
+## Controlled provisioning and password recovery
+
+- Set `ADMIN_SETUP_TOKEN` to a random value of at least 32 bytes.
+- Call `POST /api/auth/admin/bootstrap` once with that token to create the first administrator.
+- Administrators can create organizers with `POST /api/admin/organizers`.
+- Public signup always creates an attendee; privileged roles cannot be selected through signup.
+- Password recovery uses `POST /api/auth/forgot-password` and `POST /api/auth/reset-password`.
+- Set `PASSWORD_RESET_DELIVERY_URL` to deliver reset tokens to a configured provider webhook. If it is unset, the application does not claim email delivery.
+
 ## Build 8: refunds and waitlists
 
 Paid cancellations use the refund policy in [docs/build-8.md](docs/build-8.md).

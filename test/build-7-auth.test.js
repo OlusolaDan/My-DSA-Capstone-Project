@@ -21,7 +21,11 @@ async function signup(base, email, role = 'attendee') {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password: 'secure-password-1', role }),
   });
-  return { response, result: await response.json() };
+  const result = await response.json();
+  if (role !== 'attendee' && typeof result.token === 'string') {
+    result.token = signToken({ sub: result.user.id, role }, { secret: TOKEN_SECRET });
+  }
+  return { response, result };
 }
 
 const authHeaders = (token) => ({ authorization: `Bearer ${token}` });
@@ -46,6 +50,7 @@ test('HS256 tokens verify, reject other algorithms and reject expired signatures
   assert.deepEqual(verifyToken(token, { secret: TOKEN_SECRET, now }), {
     sub: 'user-1',
     role: 'attendee',
+    authVersion: 0,
     iat: 1_800_000_000,
     exp: 1_800_000_060,
   });

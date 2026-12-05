@@ -78,7 +78,8 @@ export function createApp({ publicDir = defaultPublicDir, router = createRouter(
         : safeError.code === 'INVALID' || safeError.code === 'VALIDATION' || safeError.code === 'BAD_JSON' ? 400
         : safeError.code === 'DUPLICATE_SCAN' || ['CONFLICT', 'EMAIL_TAKEN', 'INVALID_STATE',
           'INVALID_TRANSITION', 'SOLD_OUT', 'NOT_SOLD_OUT', 'ALREADY_ON_WAITLIST',
-          'OFFER_EXPIRED', 'BOOKING_EXPIRED', 'EVENT_STARTED'].includes(safeError.code) ? 409
+          'OFFER_EXPIRED', 'BOOKING_EXPIRED', 'EVENT_STARTED',
+          'INVITATION_USED', 'INVITATION_EXPIRED'].includes(safeError.code) ? 409
         : safeError.code === 'PAYMENT_DECLINED' ? 402 : 500;
       return sendJson(response, status, { error: { code: safeError.code, message: safeError.message } });
     }

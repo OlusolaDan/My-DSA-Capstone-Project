@@ -20,6 +20,7 @@ export function createRouter() {
     },
     get(path, handler) { return this.add('GET', path, handler); },
     post(path, handler) { return this.add('POST', path, handler); },
+    put(path, handler) { return this.add('PUT', path, handler); },
     match(method, path) {
       for (const route of routes) {
         if (route.method !== method.toUpperCase()) continue;

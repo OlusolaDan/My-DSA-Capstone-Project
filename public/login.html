@@ -54,11 +54,33 @@
               <label for="signup-role">Account type</label>
               <select id="signup-role" name="role" required>
                 <option value="attendee">Attendee</option>
-                <option value="organizer">Organizer</option>
-                <option value="staff">Staff</option>
               </select>
             </div>
             <button class="button button-primary" type="submit">Sign up</button>
+          </form>
+        </section>
+        <section class="account-card" aria-labelledby="forgot-heading">
+          <h2 id="forgot-heading">Forgot password</h2>
+          <form id="forgot-password-form" action="/api/auth/forgot-password" method="post" aria-labelledby="forgot-heading">
+            <div class="field">
+              <label for="forgot-email">Email</label>
+              <input id="forgot-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+            </div>
+            <button class="button button-quiet" type="submit">Request reset</button>
+          </form>
+        </section>
+        <section class="account-card" aria-labelledby="reset-heading">
+          <h2 id="reset-heading">Reset password</h2>
+          <form id="reset-password-form" action="/api/auth/reset-password" method="post" aria-labelledby="reset-heading">
+            <div class="field">
+              <label for="reset-token">Reset token</label>
+              <input id="reset-token" name="token" type="text" autocomplete="one-time-code" required>
+            </div>
+            <div class="field">
+              <label for="reset-password">New password (at least 8 characters)</label>
+              <input id="reset-password" name="password" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required>
+            </div>
+            <button class="button button-primary" type="submit">Reset password</button>
           </form>
         </section>
       </div>

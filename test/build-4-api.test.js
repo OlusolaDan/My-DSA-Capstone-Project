@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApplication } from '../src/server.js';
+import { signToken } from '../src/lib/token.js';
 
 const TOKEN_SECRET = 'build-7-test-secret-0123456789abcdef';
 
@@ -19,7 +20,10 @@ async function register(base, email, role) {
     body: JSON.stringify({ email, password: 'valid-pass-123', role }),
   });
   assert.equal(response.status, 201);
-  return (await response.json()).token;
+  const result = await response.json();
+  return role === 'organizer'
+    ? signToken({ sub: result.user.id, role: 'organizer' }, { secret: TOKEN_SECRET })
+    : result.token;
 }
 
 const json = (method, body, token) => ({

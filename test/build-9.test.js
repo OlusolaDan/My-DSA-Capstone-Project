@@ -42,6 +42,16 @@ async function seed(repository, { status = 'paid' } = {}) {
       role,
     });
   }
+  if (typeof repository.createStaffAssignment === 'function') {
+    await repository.createStaffAssignment({
+      id: 'build-9-assignment',
+      staffUserId: 'staff-1',
+      eventId: event.id,
+      assignedBy: 'build-9-organizer',
+      status: 'active',
+      assignedAt: '2031-05-01T10:00:00.000Z',
+    });
+  }
   const booking = await repository.createBooking({
     id: 'build-9-booking',
     reference: 'ET-B9AA-1234',
@@ -141,8 +151,8 @@ test('check-in rejects a valid ticket presented for another event', async () => 
   const code = signTicketToken('ET-B9AA-1234', { secret: TICKET_SECRET });
   try {
     const response = await post(base, staffToken, { code, eventId: 'another-event' });
-    assert.equal(response.status, 400);
-    assert.equal((await response.json()).error.code, 'INVALID');
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, 'FORBIDDEN');
   } finally {
     app.close();
     await once(app, 'close');

@@ -274,12 +274,112 @@ dialog h1 { font-size: 1.5rem; letter-spacing: -.04em; }
 .button[hidden] { display: none; }
 .organizer-tier-form .button { justify-self: start; }
 .organizer-status { margin-bottom: 0; }
+.organizer-management-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.organizer-tier-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .35rem 0; }
+.organizer-tier-edit { min-height: 2.25rem; padding: .35rem .65rem; }
+dialog form { display: grid; gap: 1rem; }
+.organizer-bookings-section { margin-top: 3.5rem; }
+.organizer-booking-filters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(130px, 1fr)) auto;
+  align-items: end;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.table-wrapper {
+  max-width: 100%;
+  max-height: 32rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  container-type: inline-size;
+}
+.organizer-bookings-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .82rem;
+}
+.organizer-bookings-table caption {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+}
+.organizer-bookings-table th,
+.organizer-bookings-table td {
+  padding: .75rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.organizer-bookings-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #edf2e8;
+  color: var(--green-dark);
+  font-size: .72rem;
+  text-transform: uppercase;
+}
+.organizer-bookings-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.organizer-bookings-table td time { display: block; margin-bottom: .4rem; }
+.organizer-pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.organizer-staff-section { margin: 3.5rem 0; }
+.organizer-staff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.organizer-staff-grid h3 { margin-bottom: 1rem; }
+.organizer-staff-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.organizer-staff-card { padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
+.organizer-staff-card p { margin: .35rem 0 0; color: var(--muted); }
+.camera-section { display: grid; gap: .75rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.camera-section h3 { margin: 0; }
+.camera-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.camera-controls .field { min-width: 12rem; }
+.camera-preview { width: min(100%, 36rem); max-height: 24rem; border-radius: .75rem; background: #111; object-fit: cover; }
+.camera-preview[hidden] { display: none; }
+.camera-status { margin: 0; color: var(--muted); font-size: .85rem; }
+
+@container (width < 700px) {
+  .organizer-bookings-table,
+  .organizer-bookings-table thead,
+  .organizer-bookings-table tbody,
+  .organizer-bookings-table tr,
+  .organizer-bookings-table th,
+  .organizer-bookings-table td {
+    display: block;
+  }
+  .organizer-bookings-table thead { display: none; }
+  .organizer-bookings-table tr { margin: 1rem; border: 1px solid var(--line); border-radius: .75rem; }
+  .organizer-bookings-table tbody th { position: static; border: 0; }
+  .organizer-bookings-table td { border-top: 1px solid var(--line); }
+  .organizer-bookings-table td:nth-child(2)::before { content: "Event: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(3)::before { content: "Attendee: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(4)::before { content: "Ticket: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(5)::before { content: "Quantity: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(6)::before { content: "Total: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(7)::before { content: "Status: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(8)::before { content: "Payment: "; font-weight: 700; }
+  .organizer-bookings-table td:nth-child(9)::before { content: "Booked: "; font-weight: 700; }
+}
 
 @media (max-width: 900px) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-search { grid-column: 1 / -1; }
   .filter-actions { align-self: end; }
   .organizer-tier-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .organizer-booking-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .organizer-staff-grid { grid-template-columns: 1fr; }
+  .organizer-staff-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
@@ -307,6 +407,8 @@ dialog h1 { font-size: 1.5rem; letter-spacing: -.04em; }
   .booking-details,
   .organizer-tier-form { grid-template-columns: 1fr; }
   .organizer-tier-form .button { width: 100%; }
+  .organizer-booking-filters { grid-template-columns: 1fr; }
+  .organizer-staff-list { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

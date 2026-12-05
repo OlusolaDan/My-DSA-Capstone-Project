@@ -7,3 +7,7 @@
 - [ ] Apply login and check-in attempt limits per client IP.
 - [ ] Send a restrictive CSP with no inline scripts, `X-Content-Type-Options: nosniff`, and a `Referrer-Policy`.
 - [ ] Run `npm test` on every push and pull request.
+- [ ] Bootstrap the first administrator only with `ADMIN_SETUP_TOKEN`; rotate it after bootstrap.
+- [ ] Provision organizers only through an authenticated administrator route.
+- [ ] Send password-reset tokens only through configured `PASSWORD_RESET_DELIVERY_URL`; keep reset tokens out of logs and API responses.
+- [ ] Require reset tokens to be hashed, unused and unexpired.

@@ -76,3 +76,38 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** Add private signed ticket codes, QR display, staff-only check-in, security headers, per-IP rate limits, CI, and regression tests.
 - **What came back:** Ticket signing and verification, atomic check-in, QR display, a staff form, security controls, CI, and tests.
 - **What was wrong (or "nothing"):** The brief said the vendored `public/js/qr.js` encoder was already present, but it was missing from this checkout. Rather than guess its API or show a non-scannable mock, I asked before proceeding, then vendored the MIT-licensed `qrcode-generator` 2.0.4 encoder and called its documented API as a black box.
+
+## Build 10 Gap Closure - Build 01
+
+### Prompt 1: Organizer event and ticket-tier management
+- **What I asked:** Add owner-checked event editing, tier editing, unpublishing, audit records and organizer dashboard controls.
+- **What came back:** PUT event/tier routes, an unpublish route, event audit storage, native edit dialogs and 4 focused API tests.
+- **What was wrong (or "nothing"):** Nothing in the implementation requirements was silently skipped. The existing schema has no description/category/end-time fields, so the update operation intentionally edits only fields already persisted by the system: title, city, venue and date. Tier edits also preserve booking totals by updating tier definitions only.
+
+## Build 10 Gap Closure - Build 02
+
+### Prompt 1: Organizer booking management
+- **What I asked:** Add owner-scoped organizer booking queries, filtering, pagination, dashboard controls and authorization tests.
+- **What came back:** A SQLite join/count query, in-memory repository support, organizer booking service, API route, dashboard table and booking details.
+- **What was wrong (or "nothing"):** The existing user schema has email but no name field, so attendee names could not be returned without inventing data; the implementation reports attendee email and leaves names unavailable.
+
+## Build 10 Gap Closure - Build 03
+
+### Prompt 1: Staff provisioning and event assignments
+- **What I asked:** Add controlled staff invitations, secure setup, assignments, public privilege restrictions and assigned-event check-in.
+- **What came back:** Staff schema and invitation tables, hashed setup tokens, staff setup page, assignment APIs/UI and assignment-aware check-in.
+- **What was wrong (or "nothing"):** No email infrastructure exists, so the implementation exposes an authorized setup link for manual delivery rather than pretending to send mail. Existing tests that provisioned privileged accounts through public signup were updated to use signed test roles or the new controlled provisioning paths.
+
+## Build 10 Gap Closure - Build 04
+
+### Prompt 1: Camera QR scanning
+- **What I asked:** Add in-page camera scanning without replacing manual check-in.
+- **What came back:** Native `getUserMedia` and `BarcodeDetector` camera controls, device selection, stop/cleanup handling and existing-API submission.
+- **What was wrong (or "nothing"):** No third-party QR package was introduced. Unsupported or non-secure browser environments show a clear fallback while manual/pasted entry remains available.
+
+## Build 11 Corrective Closure
+
+### Prompt 1: Reconciliation and remaining functional gaps
+- **What I asked:** Reconcile the PDF, source, tests and Git history, then implement controlled administrator organizer provisioning and secure password recovery.
+- **What came back:** Admin bootstrap/provisioning routes, hashed and expiring reset tokens, reset API/UI, a provider delivery webhook seam and migration/test coverage.
+- **What was wrong (or "nothing"):** The first Git assessment incorrectly treated Builds 8 and 9 as unmerged; remote PR verification showed PR 5 and PR 6 were already merged. No email provider credentials existed, so delivery is implemented as an explicit webhook seam rather than a falsely successful email integration.

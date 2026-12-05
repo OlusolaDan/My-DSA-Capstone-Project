@@ -39,6 +39,14 @@ export function login(credentials) {
   return request('/api/auth/login', { method: 'POST', body: credentials });
 }
 
+export function forgotPassword(email) {
+  return request('/api/auth/forgot-password', { method: 'POST', body: { email } });
+}
+
+export function resetPassword(token, password) {
+  return request('/api/auth/reset-password', { method: 'POST', body: { token, password } });
+}
+
 export function me() {
   return request('/api/auth/me');
 }
@@ -113,4 +121,95 @@ export function addTier(eventId, details) {
 
 export function publishEvent(eventId) {
   return request(`/api/events/${encodeURIComponent(eventId)}/publish`, { method: 'POST' });
+}
+
+export function updateEvent(eventId, details) {
+  return request(`/api/events/${encodeURIComponent(eventId)}`, { method: 'PUT', body: details });
+}
+
+export function unpublishEvent(eventId) {
+  return request(`/api/events/${encodeURIComponent(eventId)}/unpublish`, { method: 'POST' });
+}
+
+export function updateTier(eventId, tierId, details) {
+  return request(`/api/events/${encodeURIComponent(eventId)}/tiers/${encodeURIComponent(tierId)}`, {
+    method: 'PUT',
+    body: details,
+  });
+}
+
+export function listOrganizerBookings(criteria = {}) {
+  const query = new URLSearchParams();
+  for (const key of ['eventId', 'status', 'paymentStatus', 'search', 'sortBy', 'page', 'pageSize']) {
+    if (criteria[key] !== undefined && criteria[key] !== '') query.set(key, String(criteria[key]));
+  }
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  return request(`/api/organizer/bookings${suffix}`);
+}
+
+export function createStaffInvitation(details) {
+  return request('/api/organizer/staff/invitations', { method: 'POST', body: details });
+}
+
+export function listStaff() {
+  return request('/api/organizer/staff');
+}
+
+export function createStaffAssignment(staffUserId, eventId) {
+  return request('/api/organizer/staff/assignments', {
+    method: 'POST',
+    body: { staffUserId, eventId },
+  });
+}
+
+export function revokeStaffAssignment(assignmentId) {
+  return request(`/api/organizer/staff/assignments/${encodeURIComponent(assignmentId)}/revoke`, {
+    method: 'POST',
+  });
+}
+
+export function listStaffAssignments() {
+  return request('/api/organizer/staff/assignments');
+}
+
+export function listStaffEvents() {
+  return request('/api/staff/events');
+}
+
+export function getStaffSetup(token) {
+  return request(`/api/auth/staff/setup?token=${encodeURIComponent(token)}`);
+}
+
+export function completeStaffSetup(token, password) {
+  return request('/api/auth/staff/setup', {
+    method: 'POST',
+    body: { token, password },
+  });
+}
+
+export function getOrganizerSetup(token) {
+  return request(`/api/auth/organizer/setup?token=${encodeURIComponent(token)}`);
+}
+
+export function completeOrganizerSetup(token, password) {
+  return request('/api/auth/organizer/setup', {
+    method: 'POST',
+    body: { token, password },
+  });
+}
+
+export function createOrganizerInvitation(details) {
+  return request('/api/admin/organizer-invitations', { method: 'POST', body: details });
+}
+
+export function listOrganizerInvitations() {
+  return request('/api/admin/organizer-invitations');
+}
+
+export function revokeOrganizerInvitation(id) {
+  return request(`/api/admin/organizer-invitations/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
+}
+
+export function resendOrganizerInvitation(id) {
+  return request(`/api/admin/organizer-invitations/${encodeURIComponent(id)}/resend`, { method: 'POST' });
 }

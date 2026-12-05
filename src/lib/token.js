@@ -19,7 +19,7 @@ function unauthenticated() {
   throw new DomainError('UNAUTHENTICATED', 'A valid bearer token is required');
 }
 
-export function signToken({ sub, role }, { secret, expiresInSeconds = TOKEN_LIFETIME_SECONDS, now = Date.now() } = {}) {
+export function signToken({ sub, role, authVersion = 0 }, { secret, expiresInSeconds = TOKEN_LIFETIME_SECONDS, now = Date.now() } = {}) {
   if (typeof sub !== 'string' || !sub || typeof role !== 'string') {
     throw new TypeError('Token subject and role are required');
   }
@@ -29,7 +29,7 @@ export function signToken({ sub, role }, { secret, expiresInSeconds = TOKEN_LIFE
 
   const header = encode({ alg: 'HS256', typ: 'JWT' });
   const issuedAt = Math.floor(now / 1000);
-  const payload = encode({ sub, role, iat: issuedAt, exp: issuedAt + expiresInSeconds });
+  const payload = encode({ sub, role, authVersion, iat: issuedAt, exp: issuedAt + expiresInSeconds });
   const content = `${header}.${payload}`;
   const signature = createHmac('sha256', getSecret(secret)).update(content).digest('base64url');
   return `${content}.${signature}`;

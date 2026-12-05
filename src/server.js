@@ -15,6 +15,8 @@ export function createApplication({
   tokenSecret = process.env.AUTH_TOKEN_SECRET,
   ticketTokenSecret = process.env.TICKET_TOKEN_SECRET,
   clock = systemClock,
+  bootstrapToken = process.env.ADMIN_SETUP_TOKEN,
+  passwordResetDeliveryUrl = process.env.PASSWORD_RESET_DELIVERY_URL,
 } = {}) {
   const router = createApiRouter({
     repository,
@@ -22,6 +24,8 @@ export function createApplication({
     tokenSecret,
     ticketTokenSecret,
     clock,
+    bootstrapToken,
+    passwordResetDeliveryUrl,
   });
   const app = createApp({ router, ...(publicDir ? { publicDir } : {}) });
   app.runMaintenance = router.runMaintenance;

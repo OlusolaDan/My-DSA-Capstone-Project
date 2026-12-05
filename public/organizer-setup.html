@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Organizer account setup | Gather</title>
+    <link rel="stylesheet" href="./css/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="Gather home">gather<span>.</span></a>
+    </header>
+    <main class="account-main">
+      <section class="account-intro">
+        <p class="eyebrow">Organizer setup</p>
+        <h1>Create your organizer password</h1>
+      </section>
+      <section class="account-card">
+        <p id="organizer-setup-feedback" role="status" aria-live="polite"></p>
+        <form id="organizer-setup-form" action="/api/auth/organizer/setup" method="post" aria-label="Organizer account setup">
+          <input id="organizer-setup-token" name="token" type="hidden">
+          <div class="field">
+            <label for="organizer-setup-password">New password (at least 8 characters)</label>
+            <input id="organizer-setup-password" name="password" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required>
+          </div>
+          <button class="button button-primary" type="submit">Activate organizer account</button>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="./js/pages/organizerSetup.js"></script>
+  </body>
+</html>

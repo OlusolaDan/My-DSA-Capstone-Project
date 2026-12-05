@@ -23,6 +23,72 @@
         <h1>Organizer dashboard</h1>
         <p>Create an event, add ticket tiers, and publish when it is ready.</p>
       </section>
+      <section id="organizer-staff-section" class="organizer-staff-section" aria-labelledby="organizer-staff-heading" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Door team</p>
+            <h2 id="organizer-staff-heading">Staff accounts and assignments</h2>
+          </div>
+        </div>
+        <div class="organizer-staff-grid">
+          <section class="account-card" aria-labelledby="invite-staff-heading">
+            <h3 id="invite-staff-heading">Invite staff</h3>
+            <form id="invite-staff-form" action="/api/organizer/staff/invitations" method="post">
+              <div class="field">
+                <label for="staff-name">Staff name</label>
+                <input id="staff-name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="staff-email">Staff email</label>
+                <input id="staff-email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <button class="button button-dark" type="submit">Create setup link</button>
+            </form>
+            <p id="staff-invite-feedback" role="status" aria-live="polite"></p>
+          </section>
+          <section id="admin-invitation-section" class="account-card" aria-labelledby="admin-invitation-heading" hidden>
+            <h2 id="admin-invitation-heading">Invite an organizer</h2>
+            <form id="admin-organizer-invitation-form" action="/api/admin/organizer-invitations" method="post">
+              <div class="field">
+                <label for="admin-organizer-name">Organizer name</label>
+                <input id="admin-organizer-name" name="name" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="admin-organizer-email">Organizer email</label>
+                <input id="admin-organizer-email" name="email" type="email" autocomplete="username" spellcheck="false" required>
+              </div>
+              <button class="button button-dark" type="submit">Send invitation</button>
+            </form>
+            <p id="admin-organizer-invitation-feedback" role="status" aria-live="polite"></p>
+            <div id="admin-organizer-invitation-list" aria-live="polite"></div>
+          </section>
+          <section class="account-card" aria-labelledby="assign-staff-heading">
+            <h3 id="assign-staff-heading">Assign staff to an event</h3>
+            <form id="assign-staff-form" action="/api/organizer/staff/assignments" method="post">
+              <div class="field">
+                <label for="assignment-staff">Staff member</label>
+                <select id="assignment-staff" name="staffUserId" required>
+                  <option value="">Choose staff</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="assignment-event">Owned event</label>
+                <select id="assignment-event" name="eventId" required>
+                  <option value="">Choose event</option>
+                </select>
+              </div>
+              <button class="button button-primary" type="submit">Assign staff</button>
+            </form>
+            <p id="staff-assignment-feedback" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <section aria-labelledby="staff-list-heading">
+          <h3 id="staff-list-heading">Staff members</h3>
+          <div id="organizer-staff-list" class="organizer-staff-list" aria-live="polite"></div>
+          <h3 id="staff-assignment-list-heading">Current assignments</h3>
+          <div id="organizer-staff-assignment-list" class="organizer-staff-list" aria-live="polite"></div>
+        </section>
+      </section>
       <div id="organizer-feedback" aria-live="polite"></div>
       <section id="create-event-section" class="account-card" aria-labelledby="create-event-heading" hidden>
         <h2 id="create-event-heading">Create an event</h2>
@@ -47,7 +113,145 @@
         </form>
       </section>
       <section id="organizer-events" class="organizer-events" aria-label="Events created this session"></section>
+      <section id="organizer-bookings-section" class="organizer-bookings-section" aria-labelledby="organizer-bookings-heading" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Event sales</p>
+            <h2 id="organizer-bookings-heading">Booking management</h2>
+          </div>
+        </div>
+        <search>
+          <form id="organizer-bookings-filter" class="organizer-booking-filters" action="/api/organizer/bookings" method="get" aria-label="Filter organizer bookings">
+            <div class="field field-search">
+              <label for="booking-search">Search reference or attendee</label>
+              <input id="booking-search" name="search" type="search" placeholder="Reference or email">
+            </div>
+            <div class="field">
+              <label for="booking-event">Event</label>
+              <select id="booking-event" name="eventId">
+                <option value="">All events</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="booking-status">Booking status</label>
+              <select id="booking-status" name="status">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+                <option value="checked_in">Checked in</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="booking-payment-status">Payment status</label>
+              <select id="booking-payment-status" name="paymentStatus">
+                <option value="">All payments</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="booking-sort">Sort by</label>
+              <select id="booking-sort" name="sortBy">
+                <option value="createdAt">Newest</option>
+                <option value="reference">Reference</option>
+                <option value="totalCents">Highest total</option>
+              </select>
+            </div>
+            <button class="button button-primary" type="submit">Apply filters</button>
+          </form>
+        </search>
+        <p id="organizer-bookings-feedback" class="result-count" role="status" aria-live="polite"></p>
+        <div class="table-wrapper" id="organizer-bookings-table-wrapper" tabindex="0" role="region" aria-labelledby="organizer-bookings-heading">
+          <table class="organizer-bookings-table">
+            <caption id="organizer-bookings-caption">Bookings for events owned by this organizer</caption>
+            <thead>
+              <tr>
+                <th scope="col">Reference</th>
+                <th scope="col">Event</th>
+                <th scope="col">Attendee</th>
+                <th scope="col">Ticket</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Total</th>
+                <th scope="col">Status</th>
+                <th scope="col">Payment</th>
+                <th scope="col">Booked</th>
+              </tr>
+            </thead>
+            <tbody id="organizer-bookings-body"></tbody>
+          </table>
+        </div>
+        <nav class="organizer-pagination" aria-label="Booking pages">
+          <button id="organizer-bookings-prev" class="button button-quiet" type="button">Previous</button>
+          <span id="organizer-bookings-page" role="status" aria-live="polite"></span>
+          <button id="organizer-bookings-next" class="button button-quiet" type="button">Next</button>
+        </nav>
+      </section>
     </main>
+    <dialog id="edit-event-dialog" aria-labelledby="edit-event-heading">
+      <h1 id="edit-event-heading">Edit event</h1>
+      <form id="edit-event-form" method="dialog" aria-labelledby="edit-event-heading">
+        <div class="field">
+          <label for="edit-event-title">Event title</label>
+          <input id="edit-event-title" name="title" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-event-city">City</label>
+          <input id="edit-event-city" name="city" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-event-venue">Venue</label>
+          <input id="edit-event-venue" name="venue" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-event-date">Date and time</label>
+          <input id="edit-event-date" name="date" type="datetime-local" required>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" type="button" value="dismiss" data-close-dialog="edit-event-dialog">Cancel</button>
+          <button class="button button-dark" type="submit" value="save">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="edit-tier-dialog" aria-labelledby="edit-tier-heading">
+      <h1 id="edit-tier-heading">Edit ticket tier</h1>
+      <form id="edit-tier-form" method="dialog" aria-labelledby="edit-tier-heading">
+        <div class="field">
+          <label for="edit-tier-name">Tier name</label>
+          <input id="edit-tier-name" name="name" type="text" required>
+        </div>
+        <div class="field">
+          <label for="edit-tier-price">Price (₦)</label>
+          <input id="edit-tier-price" name="price" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="field">
+          <label for="edit-tier-capacity">Capacity</label>
+          <input id="edit-tier-capacity" name="capacity" type="number" min="1" step="1" required>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-quiet" type="button" value="dismiss" data-close-dialog="edit-tier-dialog">Cancel</button>
+          <button class="button button-dark" type="submit" value="save">Save tier</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="unpublish-dialog" aria-labelledby="unpublish-heading" aria-describedby="unpublish-message">
+      <h1 id="unpublish-heading">Unpublish event?</h1>
+      <p id="unpublish-message">The event will leave public listings. Existing bookings and issued tickets will remain unchanged.</p>
+      <form method="dialog" class="dialog-actions">
+        <button class="button button-quiet" value="dismiss" autofocus>Keep published</button>
+        <button class="button button-dark" value="confirm">Unpublish event</button>
+      </form>
+    </dialog>
+    <dialog id="booking-details-dialog" aria-labelledby="booking-details-heading">
+      <h1 id="booking-details-heading">Booking details</h1>
+      <dl id="booking-details-content" class="booking-details"></dl>
+      <form method="dialog" class="dialog-actions">
+        <button class="button button-dark" value="close" autofocus>Close</button>
+      </form>
+    </dialog>
     <footer class="site-footer">
       <a class="brand" href="./index.html">gather<span>.</span></a>
       <p>Make room for a good time.</p>
